@@ -289,8 +289,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fc01374b09168f4d9e2715b13078d35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  requiredDollID: 0
-  puzzleManager: {fileID: 0}
+  requiredDollID: 2
+  puzzleManager: {fileID: 1375502581}
   isCorrect: 0
 --- !u!1 &127154892 stripped
 GameObject:
@@ -449,8 +449,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fc01374b09168f4d9e2715b13078d35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  requiredDollID: 0
-  puzzleManager: {fileID: 0}
+  requiredDollID: 3
+  puzzleManager: {fileID: 1375502581}
   isCorrect: 0
 --- !u!65 &147084888
 BoxCollider:
@@ -1677,8 +1677,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fc01374b09168f4d9e2715b13078d35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  requiredDollID: 0
-  puzzleManager: {fileID: 0}
+  requiredDollID: 4
+  puzzleManager: {fileID: 1375502581}
   isCorrect: 0
 --- !u!65 &351593251
 BoxCollider:
@@ -1861,6 +1861,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 924171710}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 924171711}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 924171712}
   m_SourcePrefab: {fileID: 100100000, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
 --- !u!4 &372521100 stripped
 Transform:
@@ -2011,6 +2017,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1847790176}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1847790177}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1847790178}
   m_SourcePrefab: {fileID: 100100000, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
 --- !u!4 &385384204 stripped
 Transform:
@@ -4119,6 +4131,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 739460603}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 739460604}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 739460605}
   m_SourcePrefab: {fileID: 100100000, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
 --- !u!4 &739460596 stripped
 Transform:
@@ -4137,7 +4155,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32e9d6ef73c6d3841ae79b5e94fdcebf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dollID: 0
+  dollID: 4
 --- !u!114 &739460602
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4252,6 +4270,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!65 &739460604
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 127154892}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0587438, y: 0.07319069, z: 0.08374054}
+  m_Center: {x: -0.0048983824, y: 0.01047021, z: 0.04118262}
+--- !u!54 &739460605
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 127154892}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1001 &739526662
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5267,7 +5333,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32e9d6ef73c6d3841ae79b5e94fdcebf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dollID: 0
+  dollID: 2
 --- !u!114 &924171709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5382,6 +5448,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!65 &924171711
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 924171703}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0587438, y: 0.07319069, z: 0.08374054}
+  m_Center: {x: -0.0048983824, y: 0.01047021, z: 0.04118262}
+--- !u!54 &924171712
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 924171703}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &930094376
 GameObject:
   m_ObjectHideFlags: 0
@@ -5844,8 +5958,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fc01374b09168f4d9e2715b13078d35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  requiredDollID: 0
-  puzzleManager: {fileID: 0}
+  requiredDollID: 5
+  puzzleManager: {fileID: 1375502581}
   isCorrect: 0
 --- !u!65 &1083275649
 BoxCollider:
@@ -6118,6 +6232,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1329681008}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1329681009}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1329681010}
   m_SourcePrefab: {fileID: 100100000, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
 --- !u!4 &1134752111 stripped
 Transform:
@@ -6594,7 +6714,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32e9d6ef73c6d3841ae79b5e94fdcebf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dollID: 0
+  dollID: 3
 --- !u!114 &1329681007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6709,6 +6829,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!65 &1329681009
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329681001}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0587438, y: 0.07319069, z: 0.08374054}
+  m_Center: {x: -0.0048983824, y: 0.01047021, z: 0.04118262}
+--- !u!54 &1329681010
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329681001}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1334105168
 GameObject:
   m_ObjectHideFlags: 0
@@ -8218,6 +8386,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1831273869}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1831273870}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1831273871}
   m_SourcePrefab: {fileID: 100100000, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
 --- !u!4 &1831273862 stripped
 Transform:
@@ -8236,7 +8410,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32e9d6ef73c6d3841ae79b5e94fdcebf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dollID: 0
+  dollID: 5
 --- !u!114 &1831273868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8351,6 +8525,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!65 &1831273870
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 802275914}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0587438, y: 0.07319069, z: 0.08374054}
+  m_Center: {x: -0.0048983824, y: 0.01047021, z: 0.04118262}
+--- !u!54 &1831273871
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 802275914}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1847790169 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 745dd7c535363de43bfeff919efee62d, type: 3}
@@ -8483,6 +8705,54 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!54 &1847790177
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1847790169}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!65 &1847790178
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1847790169}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0587438, y: 0.07319069, z: 0.08374054}
+  m_Center: {x: -0.0048983824, y: 0.01047021, z: 0.04118262}
 --- !u!1 &1866767678
 GameObject:
   m_ObjectHideFlags: 0
@@ -9274,8 +9544,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fc01374b09168f4d9e2715b13078d35, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  requiredDollID: 0
-  puzzleManager: {fileID: 0}
+  requiredDollID: 1
+  puzzleManager: {fileID: 1375502581}
   isCorrect: 0
 --- !u!65 &2074085166
 BoxCollider:
