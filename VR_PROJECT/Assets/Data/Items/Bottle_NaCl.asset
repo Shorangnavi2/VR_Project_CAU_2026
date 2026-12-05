@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6df0b5b092292804db52fd7ad3fccce5, type: 3}
+  m_Name: Bottle_NaCl
+  m_EditorClassIdentifier: 
+  displayName: NaCl
+  size: 2
+  tags:
+  - {fileID: 11400000, guid: 860870cb233306f4990b1f82f4ac4e22, type: 2}
+  - {fileID: 11400000, guid: e6805329f73111548b59b4e910977f44, type: 2}
+  - {fileID: 11400000, guid: bc31b608ec3eddb41ac4331daa195f30, type: 2}

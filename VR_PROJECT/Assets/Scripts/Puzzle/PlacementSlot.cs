@@ -28,6 +28,7 @@ public enum SlotGoal
     MustContain,   // Correct Item이 놓여야 정답
     MustBeEmpty,   // 비어 있어야 정답 (함정 자리)
     Ignore,        // 판정에서 제외 (장식·자유 배치용)
+    MustMatchTags, // 놓인 물건이 Correct Filters를 모두 통과하면 정답 (특정 아이템이 아니어도 됨)
 }
 
 public class PlacementSlot : MonoBehaviour
@@ -46,9 +47,33 @@ public class PlacementSlot : MonoBehaviour
     public SlotGoal goal = SlotGoal.MustContain;
     [Tooltip("Goal이 Must Contain일 때 여기에 놓여야 하는 물건")]
     public ItemDefinition correctItem;
+    [Tooltip("Goal이 Must Match Tags일 때 정답 조건. 모든 필터를 통과하는 물건이면 정답 (받는 조건 Filters와 별개)")]
+    public List<TagFilter> correctFilters = new();
+
+    [Header("시작 상태")]
+    [Tooltip("Play 시작 시 이 자리에 미리 놓아 둘 물건 (씬에 있는 PuzzleItem). 비워 두면 빈 자리로 시작")]
+    public PuzzleItem initialItem;
 
     public PuzzleItem Current { get; private set; }
     public event Action Changed;
+
+    // Play 시작 시 Initial Item을 미리 배치 (모든 OnEnable 이후라 PuzzleManager 판정에도 반영됨)
+    void Start()
+    {
+        if (initialItem == null || Current != null) return;
+
+        if (initialItem.CurrentSlot != null && initialItem.CurrentSlot != this)
+        {
+            Debug.LogWarning($"[{name}] Initial Item '{initialItem.name}'이(가) 이미 다른 자리 '{initialItem.CurrentSlot.name}'에 놓여 있어 건너뜀 (같은 물건을 두 자리에 지정했는지 확인)", this);
+            return;
+        }
+        if (!Fits(initialItem))
+        {
+            Debug.LogWarning($"[{name}] Initial Item '{initialItem.name}'을(를) 이 자리에 놓을 수 없음 (크기·받는 조건·{style}용 마커 확인)", this);
+            return;
+        }
+        Place(initialItem);
+    }
 
     // 규칙만 검사: 크기, 종류, 이 방식으로 놓을 자세가 있는지
     public bool Fits(PuzzleItem item)
@@ -61,17 +86,31 @@ public class PlacementSlot : MonoBehaviour
         return true;
     }
 
-    public bool PassesFilters(ItemDefinition d)
+    public bool PassesFilters(ItemDefinition d) => PassesAll(filters, d);
+
+    public bool PassesCorrectFilters(ItemDefinition d) => PassesAll(correctFilters, d);
+
+    // 목록의 모든 필터를 통과하는지 (태그가 비어 있는 필터는 무시)
+    static bool PassesAll(List<TagFilter> list, ItemDefinition d)
     {
-        foreach (var f in filters)
+        if (d == null) return false;
+        if (list == null) return true;
+        foreach (var f in list)
             if (f != null && f.IsActive && !d.HasAnyTag(f.anyOf)) return false;
         return true;
+    }
+
+    bool HasActiveCorrectFilter()
+    {
+        foreach (var f in correctFilters) if (f != null && f.IsActive) return true;
+        return false;
     }
 
     public bool IsCorrect => goal switch
     {
         SlotGoal.MustContain => correctItem != null && Current != null && Current.definition == correctItem,
         SlotGoal.MustBeEmpty => Current == null,
+        SlotGoal.MustMatchTags => Current != null && PassesCorrectFilters(Current.definition),
         _                    => true,   // Ignore
     };
 
@@ -79,6 +118,7 @@ public class PlacementSlot : MonoBehaviour
     public List<string> FindSetupProblems(IEnumerable<PuzzleItem> sceneItems = null)
     {
         var problems = new List<string>();
+        if (goal == SlotGoal.MustMatchTags) return FindTagGoalProblems(sceneItems, problems);
         if (goal != SlotGoal.MustContain) return problems;
 
         if (correctItem == null)
@@ -105,6 +145,27 @@ public class PlacementSlot : MonoBehaviour
             }
             if (!found) problems.Add($"씬에 정답 '{n}'을 쓰는 물건이 없음");
             else if (!hasPose) problems.Add($"정답 '{n}' 물건에 {style}용 마커도 Default Marker도 없음");
+        }
+        return problems;
+    }
+
+    // Must Match Tags 점검: 정답 조건이 있는지, 씬에 정답이 될 수 있는 물건이 있는지
+    List<string> FindTagGoalProblems(IEnumerable<PuzzleItem> sceneItems, List<string> problems)
+    {
+        if (!HasActiveCorrectFilter())
+            problems.Add("Goal이 Must Match Tags인데 Correct Filters가 비어 있음 (아무 물건이나 놓이면 정답)");
+
+        if (sceneItems != null)
+        {
+            bool matches = false, placeable = false;
+            foreach (var it in sceneItems)
+            {
+                if (it == null || !PassesCorrectFilters(it.definition)) continue;
+                matches = true;
+                if (Fits(it)) { placeable = true; break; }
+            }
+            if (!matches) problems.Add("씬에 정답 조건(Correct Filters)을 만족하는 물건이 없음");
+            else if (!placeable) problems.Add("정답 조건을 만족하는 물건은 있지만, 크기·받는 조건·자세(마커) 때문에 이 자리에 놓을 수 없음");
         }
         return problems;
     }
@@ -137,7 +198,9 @@ public class PlacementSlot : MonoBehaviour
     {
         if (maxSize < 0) maxSize = 0;
         if (!gameObject.scene.IsValid()) return;
-        foreach (var f in filters)
+        var allFilters = new List<TagFilter>(filters);
+        allFilters.AddRange(correctFilters);
+        foreach (var f in allFilters)
         {
             if (f == null || f.group == null) continue;
             foreach (var t in f.anyOf)
@@ -150,6 +213,7 @@ public class PlacementSlot : MonoBehaviour
 
     // Anchor 축은 항상 표시 (노랑=놓이는 점, 초록=위, 파랑=앞)
     // 자리나 그 자식(Anchor, Highlight 등)이 선택되어 있으면 Box Collider 범위(주황)도 표시
+    // (자리 본체와 자식의 Box Collider를 각자의 회전·크기대로 그림. 놓인 물건의 Collider는 제외)
     // Scene 뷰 상단 Gizmos 메뉴에서 PlacementSlot 체크를 끄면 숨길 수 있음
     void OnDrawGizmos()
     {
@@ -163,9 +227,10 @@ public class PlacementSlot : MonoBehaviour
 
         if (!selected) return;
         Gizmos.color = new Color(1f, 0.55f, 0f);
-        foreach (var box in GetComponents<BoxCollider>())
+        foreach (var box in GetComponentsInChildren<BoxCollider>(true))
         {
-            Gizmos.matrix = transform.localToWorldMatrix;
+            if (box.GetComponentInParent<PuzzleItem>() != null) continue;   // 자리에 놓인 물건은 제외
+            Gizmos.matrix = box.transform.localToWorldMatrix;
             Gizmos.DrawWireCube(box.center, box.size);
         }
         Gizmos.matrix = Matrix4x4.identity;

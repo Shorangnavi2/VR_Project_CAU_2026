@@ -4,7 +4,7 @@ public enum HighlightState { None, Hover, Valid, Invalid }
 
 public class Highlightable : MonoBehaviour
 {
-    [Tooltip("켜고 끌 표시물 (예: 자리의 반투명 상자). 비워두면 자기 모델에 색을 입힘")]
+    [Tooltip("보였다 숨겼다 할 표시물 (예: 자리의 반투명 상자). 오브젝트는 항상 켜 두고 렌더러만 숨기므로 여기에 Collider(Is Trigger)를 둬도 됨. 비워두면 자기 모델에 색을 입힘")]
     [SerializeField] GameObject highlightVisual;
     [SerializeField] Color hoverColor   = new(1f, 0.9f, 0.3f);
     [SerializeField] Color validColor   = new(0.3f, 1f, 0.4f);
@@ -22,13 +22,23 @@ public class Highlightable : MonoBehaviour
     void Awake()
     {
         block = new MaterialPropertyBlock();
-        if (highlightVisual != null) highlightVisual.SetActive(false);
+        // 표시물 오브젝트는 항상 켜 둠 (그 안의 Collider가 계속 동작하도록). 편집 중 꺼 두었어도 여기서 켬
+        if (highlightVisual != null) highlightVisual.SetActive(true);
         renderers = highlightVisual != null
             ? highlightVisual.GetComponentsInChildren<Renderer>(true)
             : GetComponentsInChildren<Renderer>(true);
         originals = new Color[renderers.Length];
         for (int i = 0; i < renderers.Length; i++)
             originals[i] = ReadColor(renderers[i].sharedMaterial);
+        SetVisualVisible(false);   // 처음엔 렌더러만 숨김
+    }
+
+    // 표시물의 렌더러만 보이기/숨기기 (오브젝트·Collider는 그대로)
+    void SetVisualVisible(bool visible)
+    {
+        if (highlightVisual == null || renderers == null) return;
+        foreach (var r in renderers)
+            if (r != null) r.enabled = visible;
     }
 
     static Color ReadColor(Material m)
@@ -43,7 +53,7 @@ public class Highlightable : MonoBehaviour
     {
         if (newState == state || renderers == null) return;
         state = newState;
-        if (highlightVisual != null) highlightVisual.SetActive(state != HighlightState.None);
+        SetVisualVisible(state != HighlightState.None);
 
         for (int i = 0; i < renderers.Length; i++)
         {
