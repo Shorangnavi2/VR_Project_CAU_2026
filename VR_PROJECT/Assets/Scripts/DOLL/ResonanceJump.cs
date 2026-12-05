@@ -3,25 +3,30 @@ using System.Collections;
 
 public class ResonanceJump : MonoBehaviour
 {
-    [Header("점프 설정")]
-    public float jumpHeight = 0.5f;        // 뛰어오르는 높이 (미터 단위)
-    public float jumpDuration = 1.0f;      // 1회 점프당 체공 시간 (초)
-    public int jumpCount = 3;              // 총 점프 횟수
-    public float delayBetweenJumps = 0.1f; // 점프와 점프 사이의 대기 시간 (초)
+    [Header("순서 및 점프 설정")]
+    public float startDelay = 0.5f;    // 점프 시작 대기 시간 (1번 인형도 벨 소리와 안 겹치게 0.5초 권장)
+    public float jumpHeight = 0.4f;    // 뛰어오르는 높이 (m)
+    public float jumpDuration = 0.6f;  // 1회 점프 체공 시간 (초)
 
-    private Vector3 originalPosition;
+    [Header("음성 출력 설정")]
+    public AudioSource audioSource;    // 인형에 부착된 AudioSource
+    public AudioClip numberVoiceClip;  // 출력할 숫자 음성 (0~9)
+    [Range(0f, 1f)]
+    public float voiceVolume = 1f;     // 음성 볼륨
+
     private bool isJumping = false;
 
     void Start()
     {
-        // 게임 시작 시 물체의 원래 위치를 기억해둠
-        originalPosition = transform.position;
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
     }
 
-    // 굽쇠(또는 벨)가 작동했을 때 외부에서 호출될 함수
+    // 기존 벨 스크립트에서 호출하는 함수명 그대로 유지
     public void TriggerJump()
     {
-        // 이미 뛰고 있는 중이 아닐 때만 점프 실행
         if (!isJumping)
         {
             StartCoroutine(JumpRoutine());
@@ -32,38 +37,33 @@ public class ResonanceJump : MonoBehaviour
     {
         isJumping = true;
 
-        // 물체가 잡혀서 이동했을 수도 있으므로, 점프 직전의 현재 위치를 기준점으로 갱신
-        Vector3 startPos = transform.position;
-
-        // 설정한 jumpCount 횟수만큼 점프 반복
-        for (int i = 0; i < jumpCount; i++)
+        // 1. 지정된 순서까지 대기
+        if (startDelay > 0f)
         {
-            float elapsed = 0f;
-
-            while (elapsed < jumpDuration)
-            {
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / jumpDuration); // 0.0 에서 1.0 사이의 진행률
-
-                // 사인(Sin) 그래프 곡선을 이용해 부드러운 포물선 높이 계산
-                float height = Mathf.Sin(t * Mathf.PI) * jumpHeight;
-
-                // 물체의 위치를 실시간으로 위아래로 움직임
-                transform.position = startPos + Vector3.up * height;
-
-                yield return null;
-            }
-
-            // 1회 점프가 끝날 때마다 오차가 생기지 않도록 기준 위치로 고정
-            transform.position = startPos;
-
-            // 마지막 점프가 아니라면 다음 점프 전 잠시 대기
-            if (i < jumpCount - 1 && delayBetweenJumps > 0f)
-            {
-                yield return new WaitForSeconds(delayBetweenJumps);
-            }
+            yield return new WaitForSeconds(startDelay);
         }
 
+        // 2. 점프 시작과 동시에 숫자 음성 재생
+        if (audioSource != null && numberVoiceClip != null)
+        {
+            audioSource.PlayOneShot(numberVoiceClip, voiceVolume);
+        }
+
+        // 3. 점프 직전 위치를 기준점으로 포물선 1회 점프
+        Vector3 startPos = transform.position;
+        float elapsed = 0f;
+
+        while (elapsed < jumpDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / jumpDuration);
+            float height = Mathf.Sin(t * Mathf.PI) * jumpHeight;
+
+            transform.position = startPos + Vector3.up * height;
+            yield return null;
+        }
+
+        transform.position = startPos;
         isJumping = false;
     }
 }
