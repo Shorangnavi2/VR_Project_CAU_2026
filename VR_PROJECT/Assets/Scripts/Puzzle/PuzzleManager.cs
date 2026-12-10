@@ -10,6 +10,10 @@ public class PuzzleManager : MonoBehaviour
     public List<PlacementSlot> slots = new();
     public UnityEvent onCleared;
 
+    [Header("클리어 소리 (선택, 2D: 어디서든 같은 크기)")]
+    public AudioClip clearSound;
+    [Range(0f, 1f)] public float clearVolume = 1f;
+
     readonly List<PlacementSlot> watched = new();
     bool cleared;
 
@@ -58,5 +62,19 @@ public class PuzzleManager : MonoBehaviour
         cleared = true;
         Debug.Log("클리어!");
         onCleared.Invoke();
+        PlayClearSound();
+    }
+
+    void PlayClearSound()
+    {
+        if (clearSound == null) return;
+        var src = GetComponent<AudioSource>();
+        if (src == null)
+        {
+            src = gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 0f;
+        }
+        src.PlayOneShot(clearSound, clearVolume);
     }
 }

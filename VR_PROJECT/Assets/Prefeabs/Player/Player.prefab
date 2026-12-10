@@ -1473,6 +1473,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   capacity: 6
+  keepOnClear:
+  - {fileID: 11400000, guid: c6a9a3111c006174d957405f5cca2f69, type: 2}
+  - {fileID: 11400000, guid: f84e20d60970bca46a6bc821825190f8, type: 2}
+  - {fileID: 11400000, guid: 545017c815a248f4faddddd1e7b14ee4, type: 2}
+  - {fileID: 11400000, guid: f0ec88efca05f044fb404cabf3e3f8b5, type: 2}
+  - {fileID: 11400000, guid: 31af9bf94150cd04da45c7a844f0df45, type: 2}
 --- !u!114 &4492599416386425254
 MonoBehaviour:
   m_ObjectHideFlags: 0

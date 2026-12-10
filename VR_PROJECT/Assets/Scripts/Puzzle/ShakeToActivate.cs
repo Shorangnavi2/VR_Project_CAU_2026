@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -11,9 +12,9 @@ public class ShakeToActivate : MonoBehaviour
     [Tooltip("이 속도(m/s)를 넘는 움직임만 '흔듦'으로 셈")]
     [SerializeField, Min(0.1f)] float speedThreshold = 1.5f;
     [Tooltip("빠르게 움직인 구간 수. 방향이 반대로 바뀔 때마다 1 증가 (2 = 한 번 왕복: 앞→뒤)")]
-    [SerializeField, Min(1)] int requiredSwings = 2;
+    [SerializeField, Min(1)] int requiredSwings = 4;
     [Tooltip("이 시간(초) 안에 필요한 횟수를 채워야 함")]
-    [SerializeField, Min(0.1f)] float swingWindow = 0.6f;
+    [SerializeField, Min(0.1f)] float swingWindow = 1.2f;
     [Tooltip("발동 후 다시 발동하기까지 대기 (초). 인형 점프가 모두 끝나는 시간 이상으로")]
     [SerializeField, Min(0f)] float cooldown = 5.5f;
 
@@ -32,6 +33,14 @@ public class ShakeToActivate : MonoBehaviour
     [SerializeField, Range(0f, 0.2f)] float swingPitchJitter = 0.05f;
     [Tooltip("짤랑 소리 사이 최소 간격 (초)")]
     [SerializeField, Min(0f)] float swingMinInterval = 0.08f;
+
+    [Header("힌트 소리 (PlayHint: 다른 퍼즐 클리어 후 이 물건 위치에서 짤랑)")]
+    [Tooltip("PlayHint 호출 후 첫 소리까지 대기 (초). 예: 클리어 소리가 끝난 뒤")]
+    [SerializeField, Min(0f)] float hintDelay = 1.1f;
+    [SerializeField, Min(1)] int hintCount = 2;
+    [Tooltip("힌트 소리 사이 간격 (초)")]
+    [SerializeField, Min(0.05f)] float hintInterval = 0.3f;
+    [SerializeField, Range(0f, 1f)] float hintVolume = 1f;
 
     [Header("진동 (선택)")]
     [Tooltip("진동을 줄 컨트롤러 (Right Controller의 XR Controller)")]
@@ -62,8 +71,8 @@ public class ShakeToActivate : MonoBehaviour
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 1f;          // 3D: 벨 위치에서 들림
-            audioSource.minDistance = 0.5f;
-            audioSource.maxDistance = 10f;
+            audioSource.minDistance = 1.5f;        // 이 거리까지는 최대 크기 (멀리서 힌트도 들리게)
+            audioSource.maxDistance = 15f;
             audioSource.rolloffMode = AudioRolloffMode.Logarithmic;
         }
     }
@@ -125,6 +134,31 @@ public class ShakeToActivate : MonoBehaviour
         float t = Mathf.InverseLerp(speedThreshold, speedThreshold * 2.5f, speed);
         audioSource.pitch = 1f + Random.Range(-swingPitchJitter, swingPitchJitter);
         audioSource.PlayOneShot(clip, swingVolume * Mathf.Lerp(0.4f, 1f, t));
+    }
+
+    // 다른 퍼즐의 On Cleared 등에서 호출: 잠시 뒤 이 물건에서 짤랑 소리를 몇 번 (3D라 방향으로 위치를 알 수 있음)
+    public void PlayHint()
+    {
+        if (!isActiveAndEnabled) return;     // 인벤토리에 들어가 꺼져 있으면 생략
+        StartCoroutine(HintRoutine());
+    }
+
+    IEnumerator HintRoutine()
+    {
+        if (hintDelay > 0f) yield return new WaitForSeconds(hintDelay);
+        for (int i = 0; i < hintCount; i++)
+        {
+            if (audioSource != null && swingClips != null && swingClips.Length > 0)
+            {
+                var clip = swingClips[i % swingClips.Length];
+                if (clip != null)
+                {
+                    audioSource.pitch = 1f;
+                    audioSource.PlayOneShot(clip, hintVolume);
+                }
+            }
+            if (i < hintCount - 1) yield return new WaitForSeconds(hintInterval);
+        }
     }
 
     void TryFire(float now)

@@ -82,6 +82,6 @@ Material:
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _LightDir: {r: 0.27700043, g: -0.08179594, b: 0.95738196, a: 0}
-    - _LightPos: {r: 0.18076265, g: 0.84686506, b: -0.38667393, a: 0}
+    - _LightDir: {r: -1.0000001, g: 0.000000105367135, b: -0.00000011920929, a: 0}
+    - _LightPos: {r: 1.8373289, g: 1.2058023, b: 2.8031, a: 0}
   m_BuildTextureStacks: []
