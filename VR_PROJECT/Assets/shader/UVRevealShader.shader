@@ -1,4 +1,4 @@
-Shader "Custom/Revealing Under Light"
+Shader "Custom/UV Revealing Under Light"
 {
     Properties
     {

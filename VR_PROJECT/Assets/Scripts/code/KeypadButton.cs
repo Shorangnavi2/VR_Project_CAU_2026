@@ -1,19 +1,37 @@
 using UnityEngine;
 
-public class KeypadButton : MonoBehaviour
+// ë ˆì´ë¡œ ê°€ë¦¬í‚¤ê³  íŠ¸ë¦¬ê±°ë¥¼ ëˆ„ë¥´ë©´ ì…ë ¥ë¨ (IRayClickable, RayItemInteractorê°€ í˜¸ì¶œ)
+public class KeypadButton : MonoBehaviour, IRayClickable
 {
-    [Header("ÀÌ ¹öÆ°ÀÇ °ª (0~9, *, # Áß ÀÔ·Â)")]
+    [Header("ì´ ë²„íŠ¼ì˜ ê°’ (0~9, *, # ì¤‘ ì…ë ¥)")]
     public string buttonValue;
 
-    [Header("ÀÌ ¹öÆ° Å¬¸¯ ½Ã Àç»ıÇÒ À½¼º/È¿°úÀ½")]
+    [Header("ì´ ë²„íŠ¼ í´ë¦­ ì‹œ ì¬ìƒí•  ìŒì„±/íš¨ê³¼ìŒ")]
     public AudioClip voiceClip;
 
-    [Header("µµ¾î¶ô ¸Å´ÏÀú ¿¬°á")]
+    [Header("ë„ì–´ë½ ë§¤ë‹ˆì € ì—°ê²° (ë¹„ì›Œë‘ë©´ ë¶€ëª¨ì—ì„œ ìë™ìœ¼ë¡œ ì°¾ìŒ)")]
     public KeypadManager keypadManager;
 
-    // VR(XR Simple Interactable)ÀÇ Select Entered ÀÌº¥Æ®¿¡ ¿¬°á
+    [Tooltip("ì—°ì†ìœ¼ë¡œ ëˆŒë¦¬ëŠ” ê²ƒ ë°©ì§€ (ì´ˆ)")]
+    [Min(0f)] public float cooldown = 0.25f;
+
+    float lastPressTime = -999f;
+
+    void Awake()
+    {
+        if (keypadManager == null) keypadManager = GetComponentInParent<KeypadManager>();
+        if (keypadManager == null) keypadManager = FindObjectOfType<KeypadManager>();
+        if (keypadManager == null) Debug.LogWarning($"[í‚¤íŒ¨ë“œ] {name}: KeypadManagerë¥¼ ì°¾ì§€ ëª»í•¨", this);
+    }
+
+    public void OnRayClick() => PressButton();
+
+    // VR(XR Simple Interactable)ì˜ Select Entered ì´ë²¤íŠ¸ ë“±ì—ì„œë„ í˜¸ì¶œ ê°€ëŠ¥
     public void PressButton()
     {
+        if (Time.time - lastPressTime < cooldown) return;
+        lastPressTime = Time.time;
+
         if (keypadManager != null)
         {
             keypadManager.InputKey(buttonValue, voiceClip);

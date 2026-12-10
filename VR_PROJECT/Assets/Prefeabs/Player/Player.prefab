@@ -1540,6 +1540,11 @@ MonoBehaviour:
       m_Flags: 0
     m_Flags: 0
   highlight: 1
+  sfxSource: {fileID: 0}
+  grabClip: {fileID: 8300000, guid: 418f3e4d9862423abd098159d7461105, type: 3}
+  grabVolume: 1
+  placeClip: {fileID: 8300000, guid: 73d3a49bde7640109365b7574f7f023a, type: 3}
+  placeVolume: 1
 --- !u!1 &1861485945330758053
 GameObject:
   m_ObjectHideFlags: 0

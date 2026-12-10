@@ -1,6 +1,8 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 인벤토리의 활성 아이템을 오른손(holdPoint)에 실제 물체로 표시
+// 오른손 중지(Grip) 버튼으로 확대 보기 (손에 보이는 크기만 바뀜. 자리에 놓으면 원래 크기)
 public class HeldItemDisplay : MonoBehaviour
 {
     [SerializeField] PlayerInventory inventory;
@@ -11,10 +13,20 @@ public class HeldItemDisplay : MonoBehaviour
     [Tooltip("holdPoint 기준 추가 위치 조정")]
     [SerializeField] Vector3 localOffset = Vector3.zero;
 
+    [Header("확대 보기 (배율은 각 물건 PuzzleItem의 Inspect Zoom, 기본 2배)")]
+    [Tooltip("체크: 버튼을 누르고 있는 동안만 확대 / 해제: 누를 때마다 확대·원래 크기 전환")]
+    [SerializeField] bool holdToZoom = true;
+    [SerializeField] InputAction zoomAction = new InputAction("Zoom", InputActionType.Button, "<XRController>{RightHand}/{GripButton}");
+
     PuzzleItem shown;
+    bool zoomed;
 
     void OnEnable()
     {
+        zoomAction.performed += OnZoomPressed;
+        zoomAction.canceled += OnZoomReleased;
+        zoomAction.Enable();
+
         if (inventory == null) { Debug.LogWarning("HeldItemDisplay: Inventory가 연결되지 않음"); return; }
         inventory.Changed += Refresh;
         Refresh();
@@ -22,10 +34,32 @@ public class HeldItemDisplay : MonoBehaviour
 
     void OnDisable()
     {
+        zoomAction.performed -= OnZoomPressed;
+        zoomAction.canceled -= OnZoomReleased;
+        zoomAction.Disable();
+        zoomed = false;
+
         if (inventory == null) return;
         inventory.Changed -= Refresh;
         Hide(shown);
         shown = null;
+    }
+
+    void OnZoomPressed(InputAction.CallbackContext _)
+    {
+        SetZoom(holdToZoom ? true : !zoomed);
+    }
+
+    void OnZoomReleased(InputAction.CallbackContext _)
+    {
+        if (holdToZoom) SetZoom(false);
+    }
+
+    void SetZoom(bool value)
+    {
+        if (zoomed == value) return;
+        zoomed = value;
+        if (inventory != null) Refresh();
     }
 
     void Refresh()
@@ -34,7 +68,7 @@ public class HeldItemDisplay : MonoBehaviour
         if (shown != null && shown != next) Hide(shown);
         shown = next;
         if (shown != null && holdPoint != null)
-            shown.HoldAt(holdPoint, maxDisplaySize, localOffset);
+            shown.HoldAt(holdPoint, maxDisplaySize, localOffset, zoomed ? shown.inspectZoom : 1f);
     }
 
     void Hide(PuzzleItem item)

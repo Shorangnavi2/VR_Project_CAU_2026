@@ -8,7 +8,7 @@ public class RayItemInteractor : MonoBehaviour
     [SerializeField] PlayerInventory inventory;
     [SerializeField] bool swapWhenOccupied = true; // 찬 자리에 놓으면 맞바꾸기
 
-    [Header("입력 (기본: 오른손 트리거 / B / A)")]
+    [Header("입력 (기본: 오른손 트리거 / B / A). 트리거는 물건 집기 + 클릭(Clickable, 키패드 등)")]
     [SerializeField] InputAction pickAction  = new("Pick",  InputActionType.Button, "<XRController>{RightHand}/{TriggerButton}");
     [SerializeField] InputAction cycleAction = new("Cycle", InputActionType.Button, "<XRController>{RightHand}/{SecondaryButton}");
     [SerializeField] InputAction placeAction = new("Place", InputActionType.Button, "<XRController>{RightHand}/{PrimaryButton}");
@@ -16,6 +16,30 @@ public class RayItemInteractor : MonoBehaviour
     [Header("하이라이트")]
     [SerializeField] bool highlight = true;
     Highlightable hoveredItem, hoveredSlot;
+
+    [Header("소리 (Audio Source가 비어 있으면 2D로 자동 생성)")]
+    [SerializeField] AudioSource sfxSource;
+    [Tooltip("집기 성공 시 (인벤토리에 들어갈 때)")]
+    [SerializeField] AudioClip grabClip;
+    [SerializeField, Range(0f, 1f)] float grabVolume = 1f;
+    [Tooltip("자리에 놓기 성공 시 (맞바꾸기 포함)")]
+    [SerializeField] AudioClip placeClip;
+    [SerializeField, Range(0f, 1f)] float placeVolume = 1f;
+
+    void Awake()
+    {
+        if (sfxSource == null)
+        {
+            sfxSource = gameObject.AddComponent<AudioSource>();
+            sfxSource.playOnAwake = false;
+            sfxSource.spatialBlend = 0f;   // 2D: 위치와 상관없이 같은 크기
+        }
+    }
+
+    void PlaySfx(AudioClip clip, float volume)
+    {
+        if (sfxSource != null && clip != null) sfxSource.PlayOneShot(clip, volume);
+    }
 
     void OnEnable()
     {
@@ -49,6 +73,13 @@ public class RayItemInteractor : MonoBehaviour
             if (item == null && slot != null) item = slot.Current;
             if (item != null) itemH = item.GetComponent<Highlightable>();
 
+            // 클릭 가능한 물체(버튼, 키패드 등): 같은 오브젝트의 Highlightable로 가리킴 표시
+            if (item == null && slot == null)
+            {
+                var clickable = hit.collider.GetComponentInParent<IRayClickable>();
+                if (clickable is Component c) itemH = c.GetComponent<Highlightable>();
+            }
+
             var active = inventory.Active;
             if (slot != null && active != null)
             {
@@ -81,13 +112,18 @@ public class RayItemInteractor : MonoBehaviour
         var item = hit.collider.GetComponentInParent<PuzzleItem>();
         if (item == null)
         {
+            // 클릭 가능한 물체(버튼, 키패드 등)면 클릭
+            var clickable = hit.collider.GetComponentInParent<IRayClickable>();
+            if (clickable != null) { clickable.OnRayClick(); return; }
+
             // 자리의 영역(트리거)에 먼저 맞은 경우: 그 자리에 놓인 물건을 집음
             var slot = hit.collider.GetComponentInParent<PlacementSlot>();
             if (slot != null) item = slot.Current;
         }
         if (item == null) return;
 
-        if (!inventory.Add(item)) Debug.Log("인벤토리가 가득 참");
+        if (!inventory.Add(item)) { Debug.Log("인벤토리가 가득 참"); return; }
+        PlaySfx(grabClip, grabVolume);
     }
 
     void OnCycle(InputAction.CallbackContext _) => inventory.Cycle();
@@ -109,5 +145,6 @@ public class RayItemInteractor : MonoBehaviour
         if (previous != null) slot.Release();
         slot.Place(active);
         if (previous != null) inventory.Add(previous);   // 원래 있던 물건은 인벤토리로
+        PlaySfx(placeClip, placeVolume);
     }
 }

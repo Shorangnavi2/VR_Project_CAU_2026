@@ -68,7 +68,7 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
-    - _LightAngle: 30
+    - _LightAngle: 0
     - _Metallic: 0
     - _Mode: 0
     - _OcclusionStrength: 1
@@ -82,6 +82,6 @@ Material:
     m_Colors:
     - _Color: {r: 0.37706596, g: 0.33641866, b: 0.3773585, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _LightDir: {r: 0.18482134, g: 0.19960526, b: -0.96228874, a: 0}
-    - _LightPos: {r: -37.100002, g: -8.600004, b: 25.500004, a: 0}
+    - _LightDir: {r: 0.27700043, g: -0.08179594, b: 0.95738196, a: 0}
+    - _LightPos: {r: 0.18076265, g: 0.84686506, b: -0.38667393, a: 0}
   m_BuildTextureStacks: []

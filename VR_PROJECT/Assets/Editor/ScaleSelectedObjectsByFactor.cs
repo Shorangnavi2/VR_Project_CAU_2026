@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class ScaleSelectedObjectsByFactor
 {
-    private const float ScaleFactor = 0.1f;
+    private const float ScaleFactor = 0.75f;
 
     [MenuItem("Tools/Transform/Scale Selected by 0.1x")]
     private static void ScaleSelected()

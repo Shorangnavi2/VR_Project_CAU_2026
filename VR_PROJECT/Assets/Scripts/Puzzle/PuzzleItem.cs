@@ -15,8 +15,10 @@ public class PuzzleItem : MonoBehaviour
 {
     public ItemDefinition definition;
     public List<PlacementPose> poses = new();
-    [Tooltip("방식별 마커가 없을 때 쓰는 공통 마커. 지정하면 모든 방식의 자리에 놓을 수 있게 됨 (제한은 종류·크기로)")]
+    [Tooltip("방식별 마커가 없을 때 쓰는 공통 마커. 지정하면 모든 방식의 자리에 놓을 수 있게 됨 (제한은 종류·크기로). 손에 들 때도 이 마커 기준: 초록=위, 파랑=플레이어 쪽. 비어 있으면 손에 들 때는 Surface 자세 마커를 사용")]
     public Transform defaultMarker;
+    [Tooltip("오른손 중지(Grip) 확대 보기 배율. 손에 보이는 크기 기준 (기본 2배)")]
+    [Min(1f)] public float inspectZoom = 2f;
     PlacementPose defaultPose;   // 매번 새로 만들지 않도록 재사용
     public PlacementSlot CurrentSlot { get; set; }
     public bool IsHeld { get; private set; }     // 지금 손에 표시 중인지
@@ -113,8 +115,12 @@ public class PuzzleItem : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    // 손(holdPoint)에 표시: 콜라이더 끄고, 가장 긴 변이 maxSize를 넘으면 균일 축소, 모델 중심을 holdPoint에 맞춤
-    public void HoldAt(Transform holdPoint, float maxSize, Vector3 localOffset)
+    // 손(holdPoint)에 표시: 콜라이더 끄고, 가장 긴 변이 maxSize를 넘으면 균일 축소
+    // 위치 기준: 손에 들 때 기준 마커(HoldMarker: Default Marker, 없으면 Surface 자세 마커)를 holdPoint에,
+    //           둘 다 없으면 모델 중심을 holdPoint에 맞춤
+    // zoom: 확대 보기 배율 (1 = 기본). 기준점(마커 또는 중심)은 고정된 채 커짐.
+    //       손에 보이는 크기만 바뀌고, 자리에 놓거나 인벤토리에 넣을 때는 원래 크기로 복원됨
+    public void HoldAt(Transform holdPoint, float maxSize, Vector3 localOffset, float zoom = 1f)
     {
         CaptureBase();
         gameObject.SetActive(true);
@@ -125,7 +131,8 @@ public class PuzzleItem : MonoBehaviour
         if (parentScale < 1e-6f) parentScale = 1f;
 
         transform.SetParent(holdPoint, false);
-        transform.localRotation = Quaternion.identity;
+        Quaternion holdRot = GetHoldRotation();
+        transform.localRotation = holdRot;
         transform.localScale = baseWorldScale / parentScale;   // 먼저 원래 크기로
 
         Bounds b = GetLocalBounds();              // 물건 루트 기준 범위
@@ -133,9 +140,37 @@ public class PuzzleItem : MonoBehaviour
         float largest = Mathf.Max(worldSize.x, Mathf.Max(worldSize.y, worldSize.z));
         float factor = (maxSize > 0f && largest > maxSize) ? maxSize / largest : 1f;
 
-        transform.localScale = baseWorldScale * factor / parentScale;
-        transform.localPosition = localOffset - Vector3.Scale(transform.localScale, b.center);
+        if (zoom <= 0f) zoom = 1f;
+        transform.localScale = baseWorldScale * (factor * zoom) / parentScale;
+        // 기준점(물건 루트 로컬 좌표): 마커 위치 또는 모델 범위 중심
+        Transform hm = HoldMarker;
+        Vector3 pivot = hm != null ? transform.InverseTransformPoint(hm.position) : b.center;
+        transform.localPosition = localOffset - holdRot * Vector3.Scale(transform.localScale, pivot);
         IsHeld = true;
+    }
+
+    // 손에 들 때 기준 마커: Default Marker → 없으면 Surface 자세의 마커 → 둘 다 없으면 null
+    public Transform HoldMarker
+    {
+        get
+        {
+            if (defaultMarker != null) return defaultMarker;
+            if (poses != null)
+                foreach (var p in poses)
+                    if (p != null && p.style == PlacementStyle.Surface && p.marker != null) return p.marker;
+            return null;
+        }
+    }
+
+    // 손에 들 때의 회전 (holdPoint 기준)
+    // - 기준 마커(HoldMarker) 있음: 마커의 초록(위) = 손 위쪽, 파랑(보여줄 면) = 플레이어 쪽(손의 -Z)
+    // - 없음: 물건 루트 축 = 손 축 (루트 +Z가 컨트롤러 앞쪽 = 레이 방향. 손전등 등)
+    Quaternion GetHoldRotation()
+    {
+        Transform hm = HoldMarker;
+        if (hm == null) return Quaternion.identity;
+        Quaternion markerRel = Quaternion.Inverse(transform.rotation) * hm.rotation;
+        return Quaternion.Euler(0f, 180f, 0f) * Quaternion.Inverse(markerRel);
     }
 
     // 모든 렌더러 범위를 물건 루트의 로컬 좌표로 합친 것 (손에 들기 표시, 마커 생성 도구에서 사용)
