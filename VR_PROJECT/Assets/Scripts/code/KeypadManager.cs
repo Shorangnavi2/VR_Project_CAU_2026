@@ -4,23 +4,25 @@ using TMPro;
 
 public class KeypadManager : MonoBehaviour
 {
-    [Header("ºñ¹Ğ¹øÈ£ ¼³Á¤")]
-    public string correctPassword = "12345"; // Á¤´ä ºñ¹Ğ¹øÈ£ (5ÀÚ¸®)
-    public int maxDigits = 5;                // ÃÖ´ë À¯Áö ÀÚ¸´¼ö
+    [Header("ë¹„ë°€ë²ˆí˜¸ ì„¤ì •")]
+    public string correctPassword = "12345"; // ì •ë‹µ ë¹„ë°€ë²ˆí˜¸ (5ìë¦¬)
+    [Tooltip("ì¶”ê°€ ì •ë‹µ ëª©ë¡. ì—¬ê¸° ìˆëŠ” ë²ˆí˜¸ë¥¼ ì…ë ¥í•´ë„ ë¬¸ì´ ì—´ë¦¼ (ê¸°ë³¸ ë¹„ë°€ë²ˆí˜¸ì™€ í•¨ê»˜ ëª¨ë‘ ì •ë‹µ)")]
+    public string[] alternativePasswords = new string[0];
+    public int maxDigits = 5;                // ìµœëŒ€ ìœ ì§€ ìë¦¿ìˆ˜
 
-    [Header("ÇöÀç ÀÔ·Â »óÅÂ (µğ¹ö±× È®ÀÎ¿ë)")]
+    [Header("í˜„ì¬ ì…ë ¥ ìƒíƒœ (ë””ë²„ê·¸ í™•ì¸ìš©)")]
     public string currentInput = "";
 
-    [Header("µğ½ºÇÃ·¹ÀÌ UI (¼±ÅÃ »çÇ×)")]
+    [Header("ë””ìŠ¤í”Œë ˆì´ UI (ì„ íƒ ì‚¬í•­)")]
     public TMP_Text displayText;
 
-    [Header("»ç¿îµå ¼³Á¤")]
+    [Header("ì‚¬ìš´ë“œ ì„¤ì •")]
     public AudioSource audioSource;
-    public AudioClip defaultClickClip;       // °³º° À½¼ºÀÌ ¾øÀ» ¶§ Àç»ıÇÒ ±âº» Å¬¸¯À½
-    public AudioClip successClip;            // Á¤´ä È¿°úÀ½
-    public AudioClip errorClip;              // ¿À´ä °æ°íÀ½
+    public AudioClip defaultClickClip;       // ê°œë³„ ìŒì„±ì´ ì—†ì„ ë•Œ ì¬ìƒí•  ê¸°ë³¸ í´ë¦­ìŒ
+    public AudioClip successClip;            // ì •ë‹µ íš¨ê³¼ìŒ
+    public AudioClip errorClip;              // ì˜¤ë‹µ ê²½ê³ ìŒ
 
-    [Header("ºñ¹Ğ¹øÈ£ ÀÏÄ¡ ½Ã ½ÇÇàÇÒ ÀÌº¥Æ®")]
+    [Header("ë¹„ë°€ë²ˆí˜¸ ì¼ì¹˜ ì‹œ ì‹¤í–‰í•  ì´ë²¤íŠ¸")]
     public UnityEvent onDoorUnlocked;
 
     private bool isUnlocked = false;
@@ -30,12 +32,12 @@ public class KeypadManager : MonoBehaviour
         UpdateDisplay();
     }
 
-    // °³º° ¹öÆ°(KeypadButton)¿¡¼­ È£ÃâÇÏ´Â ÇÔ¼ö
+    // ê°œë³„ ë²„íŠ¼(KeypadButton)ì—ì„œ í˜¸ì¶œí•˜ëŠ” í•¨ìˆ˜
     public void InputKey(string key, AudioClip voiceClip = null)
     {
         if (isUnlocked) return;
 
-        // '#' ¹öÆ°: ºñ¹Ğ¹øÈ£ È®ÀÎ
+        // '#' ë²„íŠ¼: ë¹„ë°€ë²ˆí˜¸ í™•ì¸
         if (key == "#")
         {
             if (voiceClip != null) PlaySound(voiceClip);
@@ -43,39 +45,49 @@ public class KeypadManager : MonoBehaviour
             return;
         }
 
-        // ¹öÆ°º° À½¼ºÀÌ ¿¬°áµÇ¾î ÀÖÀ¸¸é ÇØ´ç À½¼º Àç»ı, ¾øÀ¸¸é ±âº» Å¬¸¯À½ Àç»ı
+        // ë²„íŠ¼ë³„ ìŒì„±ì´ ì—°ê²°ë˜ì–´ ìˆìœ¼ë©´ í•´ë‹¹ ìŒì„± ì¬ìƒ, ì—†ìœ¼ë©´ ê¸°ë³¸ í´ë¦­ìŒ ì¬ìƒ
         if (voiceClip != null)
             PlaySound(voiceClip);
         else
             PlaySound(defaultClickClip);
 
-        // ÀÔ·Â Ãß°¡ ÈÄ 5ÀÚ¸®¸¦ ÃÊ°úÇÏ¸é ¸Ç ¾Õ(Ã³À½ ÀÔ·ÂÇÑ) ¹®ÀÚ »èÁ¦
+        // ì…ë ¥ ì¶”ê°€ í›„ 5ìë¦¬ë¥¼ ì´ˆê³¼í•˜ë©´ ë§¨ ì•(ì²˜ìŒ ì…ë ¥í•œ) ë¬¸ì ì‚­ì œ
         currentInput += key;
         if (currentInput.Length > maxDigits)
         {
             currentInput = currentInput.Substring(currentInput.Length - maxDigits);
         }
 
-        Debug.Log($"[µµ¾î¶ô] ÇöÀç ÀÔ·Â: {currentInput}");
+        Debug.Log($"[ë„ì–´ë½] í˜„ì¬ ì…ë ¥: {currentInput}");
         UpdateDisplay();
     }
 
     private void CheckPassword()
     {
-        if (currentInput == correctPassword)
+        if (IsCorrect(currentInput))
         {
             isUnlocked = true;
             PlaySound(successClip);
-            Debug.Log("[µµ¾î¶ô] ºñ¹Ğ¹øÈ£ ÀÏÄ¡! ¹®À» ¿±´Ï´Ù.");
+            Debug.Log("[ë„ì–´ë½] ë¹„ë°€ë²ˆí˜¸ ì¼ì¹˜! ë¬¸ì„ ì—½ë‹ˆë‹¤.");
             onDoorUnlocked?.Invoke();
         }
         else
         {
             PlaySound(errorClip);
-            Debug.Log($"[µµ¾î¶ô] ºñ¹Ğ¹øÈ£ ¿À´ä ({currentInput}) - °æ°íÀ½ ½ÇÇà");
+            Debug.Log($"[ë„ì–´ë½] ë¹„ë°€ë²ˆí˜¸ ì˜¤ë‹µ ({currentInput}) - ê²½ê³ ìŒ ì‹¤í–‰");
             currentInput = "";
             UpdateDisplay();
         }
+    }
+
+    // ê¸°ë³¸ ë¹„ë°€ë²ˆí˜¸ ë˜ëŠ” ì¶”ê°€ ì •ë‹µ ëª©ë¡ ì¤‘ í•˜ë‚˜ì™€ ê°™ìœ¼ë©´ ì •ë‹µ
+    private bool IsCorrect(string input)
+    {
+        if (input == correctPassword) return true;
+        if (alternativePasswords == null) return false;
+        foreach (var p in alternativePasswords)
+            if (!string.IsNullOrEmpty(p) && input == p) return true;
+        return false;
     }
 
     private void PlaySound(AudioClip clip)

@@ -9,6 +9,8 @@ public class PuzzleManager : MonoBehaviour
     [Tooltip("Auto Collect가 꺼져 있을 때만 사용")]
     public List<PlacementSlot> slots = new();
     public UnityEvent onCleared;
+    [Tooltip("클리어되면 판정 자리에 놓인 물건들을 고정 (다시 집을 수 없음)")]
+    public bool lockItemsOnClear;
 
     [Header("클리어 소리 (선택, 2D: 어디서든 같은 크기)")]
     public AudioClip clearSound;
@@ -61,6 +63,9 @@ public class PuzzleManager : MonoBehaviour
 
         cleared = true;
         Debug.Log("클리어!");
+        if (lockItemsOnClear)
+            foreach (var s in watched)
+                if (s.goal != SlotGoal.Ignore && s.Current != null) s.Current.Locked = true;
         onCleared.Invoke();
         PlayClearSound();
     }

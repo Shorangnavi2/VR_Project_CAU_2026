@@ -22,6 +22,7 @@ public class PuzzleItem : MonoBehaviour
     PlacementPose defaultPose;   // 매번 새로 만들지 않도록 재사용
     public PlacementSlot CurrentSlot { get; set; }
     public bool IsHeld { get; private set; }     // 지금 손에 표시 중인지
+    public bool Locked { get; set; }             // 고정됨: 다시 집을 수 없음 (예: 퍼즐 클리어 후)
 
     // 원래 상태 기억 (손에 들면 축소·콜라이더 끔 → 놓을 때 정확히 복원하기 위함)
     bool baseCaptured;

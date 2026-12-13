@@ -15,6 +15,8 @@ public class RayItemInteractor : MonoBehaviour
 
     [Header("하이라이트")]
     [SerializeField] bool highlight = true;
+    [Tooltip("클릭 가능한 물체(버튼, 키패드 키 등)에 Highlightable이 없으면 실행 중 자동으로 붙임 (발광 상자 방식)")]
+    [SerializeField] bool autoHighlightClickables = true;
     Highlightable hoveredItem, hoveredSlot;
 
     [Header("소리 (Audio Source가 비어 있으면 2D로 자동 생성)")]
@@ -71,20 +73,24 @@ public class RayItemInteractor : MonoBehaviour
             var slot = hit.collider.GetComponentInParent<PlacementSlot>();
             var item = hit.collider.GetComponentInParent<PuzzleItem>();
             if (item == null && slot != null) item = slot.Current;
-            if (item != null) itemH = item.GetComponent<Highlightable>();
+            if (item != null && !item.Locked) itemH = item.GetComponent<Highlightable>();   // 고정된 물건은 표시 안 함
 
             // 클릭 가능한 물체(버튼, 키패드 등): 같은 오브젝트의 Highlightable로 가리킴 표시
             if (item == null && slot == null)
             {
                 var clickable = hit.collider.GetComponentInParent<IRayClickable>();
-                if (clickable is Component c) itemH = c.GetComponent<Highlightable>();
+                if (clickable is Component c)
+                {
+                    itemH = c.GetComponent<Highlightable>();
+                    if (itemH == null && autoHighlightClickables) itemH = c.gameObject.AddComponent<Highlightable>();
+                }
             }
 
             var active = inventory.Active;
             if (slot != null && active != null)
             {
                 slotH = slot.GetComponent<Highlightable>();
-                bool ok = slot.Fits(active) && (swapWhenOccupied || slot.Current == null);
+                bool ok = slot.Fits(active) && (slot.Current == null || (swapWhenOccupied && !slot.Current.Locked));
                 slotState = ok ? HighlightState.Valid : HighlightState.Invalid;
             }
         }
@@ -121,6 +127,7 @@ public class RayItemInteractor : MonoBehaviour
             if (slot != null) item = slot.Current;
         }
         if (item == null) return;
+        if (item.Locked) return;   // 고정된 물건 (예: 퍼즐 클리어 후)
 
         if (!inventory.Add(item)) { Debug.Log("인벤토리가 가득 참"); return; }
         PlaySfx(grabClip, grabVolume);
@@ -140,6 +147,7 @@ public class RayItemInteractor : MonoBehaviour
 
         var previous = slot.Current;
         if (previous != null && !swapWhenOccupied) { Debug.Log("이미 차 있음"); return; }
+        if (previous != null && previous.Locked) { Debug.Log("고정된 자리"); return; }
 
         inventory.TakeActive();
         if (previous != null) slot.Release();

@@ -20,6 +20,8 @@ public class ShakeToActivate : MonoBehaviour
 
     [Header("발동 시")]
     public UnityEvent onShake;
+    [Tooltip("끄면 흔들어도 발동하지 않음 (짤랑 소리는 그대로). DisableActivation()으로 실행 중에 끌 수 있음")]
+    [SerializeField] bool activationEnabled = true;
 
     [Header("소리 (Audio Source가 비어 있으면 3D 소리로 자동 생성)")]
     [SerializeField] AudioSource audioSource;
@@ -37,9 +39,9 @@ public class ShakeToActivate : MonoBehaviour
     [Header("힌트 소리 (PlayHint: 다른 퍼즐 클리어 후 이 물건 위치에서 짤랑)")]
     [Tooltip("PlayHint 호출 후 첫 소리까지 대기 (초). 예: 클리어 소리가 끝난 뒤")]
     [SerializeField, Min(0f)] float hintDelay = 1.1f;
-    [SerializeField, Min(1)] int hintCount = 2;
+    [SerializeField, Min(1)] int hintCount = 3;
     [Tooltip("힌트 소리 사이 간격 (초)")]
-    [SerializeField, Min(0.05f)] float hintInterval = 0.3f;
+    [SerializeField, Min(0.05f)] float hintInterval = 0.16f;
     [SerializeField, Range(0f, 1f)] float hintVolume = 1f;
 
     [Header("진동 (선택)")]
@@ -161,9 +163,14 @@ public class ShakeToActivate : MonoBehaviour
         }
     }
 
+    // 이후로 흔들어도 발동하지 않게 (짤랑 소리는 그대로). 예: 다음 퍼즐 클리어 후 호출
+    public void DisableActivation() => activationEnabled = false;
+    public void EnableActivation() => activationEnabled = true;
+
     void TryFire(float now)
     {
         swingCount = 0;
+        if (!activationEnabled) return;
         if (now - lastFireTime < cooldown) return;
         lastFireTime = now;
 
